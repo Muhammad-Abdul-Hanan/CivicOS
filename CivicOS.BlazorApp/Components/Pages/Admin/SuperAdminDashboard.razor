@@ -1,0 +1,109 @@
+﻿@page "/superadmin/performance"
+@inject CivicOS.BlazorApp.Services.ApiService ApiService
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<div class="mb-4">
+    <h1 class="page-title">Admin Performance</h1>
+    <p class="page-subtitle">Field officer workload and resolution metrics</p>
+</div>
+
+@if (isLoading)
+{
+    <div class="text-center p-5">
+        <div class="spinner-border" style="color: var(--accent-orange);"></div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var admin in adminStats)
+        {
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width: 45px; height: 45px; background: var(--accent-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">
+                            @admin.Name.Substring(0, 1)
+                        </div>
+                        <div>
+                            <div style="color: var(--text-primary); font-weight: 600;">@admin.Name</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">Field Admin</div>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div style="background: var(--bg-input); border-radius: 8px; padding: 0.75rem; text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent-orange);">@admin.Assigned</div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem;">Assigned</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div style="background: var(--bg-input); border-radius: 8px; padding: 0.75rem; text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent-green);">@admin.Resolved</div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem;">Resolved</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div style="background: var(--bg-input); border-radius: 8px; padding: 0.75rem; text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent-amber);">@admin.Active</div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem;">Active</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div style="background: var(--bg-input); border-radius: 8px; padding: 0.75rem; text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">@admin.ResolutionRate%</div>
+                                <div style="color: var(--text-muted); font-size: 0.75rem;">Resolution Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<AdminStat> adminStats = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthProvider.GetCurrentUser();
+        if (user == null || user.Role != "SuperAdmin")
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        var admins = await ApiService.GetFieldAdminsAsync();
+        var allIncidents = await ApiService.GetAllIncidentsAsync();
+
+        adminStats = admins.Select(admin =>
+        {
+            var assigned = allIncidents.Where(i => i.AssignedToId.HasValue && i.AssignedToId.Value == admin.Id).ToList();
+            var resolved = assigned.Count(i => i.Status == "Resolved" || i.Status == "Closed");
+            var active = assigned.Count(i => i.Status != "Resolved" && i.Status != "Closed");
+            var rate = assigned.Any() ? (int)((double)resolved / assigned.Count * 100) : 0;
+
+            return new AdminStat
+            {
+                Name = admin.FullName,
+                Assigned = assigned.Count,
+                Resolved = resolved,
+                Active = active,
+                ResolutionRate = rate
+            };
+        }).ToList();
+
+        isLoading = false;
+    }
+
+    private class AdminStat
+    {
+        public string Name { get; set; } = string.Empty;
+        public int Assigned { get; set; }
+        public int Resolved { get; set; }
+        public int Active { get; set; }
+        public int ResolutionRate { get; set; }
+    }
+}

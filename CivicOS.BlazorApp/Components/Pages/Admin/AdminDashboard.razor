@@ -1,0 +1,129 @@
+﻿@page "/admin/dashboard"
+@inject CivicOS.BlazorApp.Services.ApiService ApiService
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+
+
+<div class="mb-4">
+    <h1 class="page-title">Operations Dashboard</h1>
+    <p class="page-subtitle">Real-time city incident overview</p>
+</div>
+
+@if (isLoading)
+{
+    <div class="text-center p-5">
+        <div class="spinner-border" style="color: var(--accent-orange);"></div>
+    </div>
+}
+else if (summary != null)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value">@summary.TotalIncidents</div>
+                <div class="stat-label">Total</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-amber);">@summary.ActiveIncidents</div>
+                <div class="stat-label">Active</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-red);">@summary.CriticalIncidents</div>
+                <div class="stat-label">Critical</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-red);">@summary.EmergencyUrgency</div>
+                <div class="stat-label">Emergency</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-green);">@summary.ResolvedToday</div>
+                <div class="stat-label">Resolved Today</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-amber);">@summary.AverageResolutionHours h</div>
+                <div class="stat-label">Avg Resolution</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6 class="mb-3" style="color: var(--text-muted);">BY CATEGORY</h6>
+                @foreach (var item in summary.ByCategory.OrderByDescending(x => x.Count))
+                {
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="font-size: 0.9rem;">@item.Category</span>
+                        <span style="font-size: 0.9rem; color: var(--text-primary);">@item.Category</span>
+                    </div>
+                    <div class="score-bar mb-3">
+                        <div class="score-fill" style="width: @(summary.TotalIncidents > 0 ? (item.Count * 100 / summary.TotalIncidents) : 0)%"></div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6 class="mb-3" style="color: var(--text-muted);">BY SEVERITY</h6>
+                @foreach (var item in summary.BySeverity)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge badge-@item.Severity.ToLower()">@item.Severity</span>
+                        <span style="font-weight: 600; color: var(--text-primary);">@item.Count incidents</span>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h6 class="mb-3" style="color: var(--text-muted);">BY STATUS</h6>
+                @foreach (var item in summary.ByStatus)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge badge-@item.Status.ToLower().Replace(" ", "")">@item.Status</span>
+                        <span style="font-weight: 600; color: var(--text-primary);">@item.Count incidents</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private CivicOS.BlazorApp.Models.AnalyticsSummary? summary;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthProvider.GetCurrentUser();
+        if (user == null || (user.Role != "Admin" && user.Role != "SuperAdmin"))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        try
+        {
+            summary = await ApiService.GetAnalyticsAsync();
+        }
+        catch
+        {
+            summary = null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

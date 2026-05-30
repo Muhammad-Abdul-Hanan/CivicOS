@@ -1,0 +1,141 @@
+﻿@page "/admin/incidents"
+@inject CivicOS.BlazorApp.Services.ApiService ApiService
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">Incident Management</h1>
+        <p class="page-subtitle">View, filter and manage all city incidents</p>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" @onclick="Recalculate">
+        <i class="bi bi-arrow-repeat me-1"></i>Recalculate Scores
+    </button>
+</div>
+
+<div class="card p-3 mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select class="form-select" @bind="filterStatus">
+                <option value="">All Statuses</option>
+                <option value="Reported">Reported</option>
+                <option value="Acknowledged">Acknowledged</option>
+                <option value="InProgress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" @bind="filterSeverity">
+                <option value="">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" class="form-control" @bind="searchText" placeholder="Search by title or location..." />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" @onclick="ApplyFilter">Filter</button>
+        </div>
+    </div>
+</div>
+
+@if (isLoading)
+{
+    <div class="text-center p-5">
+        <div class="spinner-border" style="color: var(--accent-orange);"></div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Severity</th>
+                        <th>Urgency</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Reporter</th>
+                        <th>Reported</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var incident in filteredIncidents)
+                    {
+                        <tr>
+                            <td>@incident.Title</td>
+                            <td><span class="badge bg-secondary">@incident.Category</span></td>
+                            <td><span class="badge badge-@incident.Severity.ToLower()">@incident.Severity</span></td>
+                            <td><span class="badge badge-@incident.UrgencyLevel.ToLower()">@incident.UrgencyLevel</span></td>
+                            <td style="color: var(--accent-orange); font-weight: 600;">@incident.EscalationScore</td>
+                            <td><span class="badge badge-@incident.Status.ToLower().Replace(" ","")">@incident.Status</span></td>
+                            <td style="color: var(--text-muted);">@incident.ReportedBy</td>
+                            <td style="color: var(--text-muted);">@incident.ReportedAt.ToString("MMM dd")</td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-sm"
+                                        @onclick="() => GoToIncident(incident.Id)">
+                                    Manage
+                                </button>
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private List<CivicOS.BlazorApp.Models.IncidentModel> allIncidents = new();
+    private List<CivicOS.BlazorApp.Models.IncidentModel> filteredIncidents = new();
+    private bool isLoading = true;
+    private string filterStatus = string.Empty;
+    private string filterSeverity = string.Empty;
+    private string searchText = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthProvider.GetCurrentUser();
+        if (user == null || (user.Role != "Admin" && user.Role != "SuperAdmin"))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        allIncidents = await ApiService.GetAllIncidentsAsync();
+        filteredIncidents = allIncidents;
+        isLoading = false;
+    }
+    private void GoToIncident(Guid id)
+    {
+        Navigation.NavigateTo("/admin/incident/" + id);
+    }
+
+    private void ApplyFilter()
+    {
+        filteredIncidents = allIncidents
+            .Where(i => (string.IsNullOrEmpty(filterStatus) || i.Status == filterStatus))
+            .Where(i => (string.IsNullOrEmpty(filterSeverity) || i.Severity == filterSeverity))
+            .Where(i => (string.IsNullOrEmpty(searchText) ||
+                         i.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                         i.LocationText.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+    }
+
+    private async Task Recalculate()
+    {
+        await ApiService.GetAllIncidentsAsync();
+        var response = await ApiService.GetAllIncidentsAsync();
+        allIncidents = response;
+        ApplyFilter();
+    }
+}

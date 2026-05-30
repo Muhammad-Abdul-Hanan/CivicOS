@@ -1,0 +1,109 @@
+﻿@page "/citizen/dashboard"
+@inject CivicOS.BlazorApp.Services.ApiService ApiService
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+
+<div class="mb-4">
+    <h1 class="page-title">Welcome, @userName</h1>
+    <p class="page-subtitle">Track and manage your reported incidents</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-value">@totalReports</div>
+            <div class="stat-label">Total Reports</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--accent-amber);">@activeReports</div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-value" style="color: var(--accent-green);">@resolvedReports</div>
+            <div class="stat-label">Resolved</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center p-3">
+        <h6 class="mb-0">Recent Incidents</h6>
+        <a href="/citizen/report" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Report New
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @if (isLoading)
+        {
+            <div class="text-center p-4">
+                <div class="spinner-border" style="color: var(--accent-orange);"></div>
+            </div>
+        }
+        else if (!incidents.Any())
+        {
+            <div class="text-center p-5" style="color: var(--text-muted);">
+                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                <p class="mt-2">No incidents reported yet.</p>
+                <a href="/citizen/report" class="btn btn-primary">Report Your First Incident</a>
+            </div>
+        }
+        else
+        {
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Reported</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var incident in incidents.Take(5))
+                    {
+                        <tr>
+                            <td>@incident.Title</td>
+                            <td><span class="badge bg-secondary">@incident.Category</span></td>
+                            <td><span class="badge badge-@incident.Severity.ToLower()">@incident.Severity</span></td>
+                            <td><span class="badge badge-@incident.Status.ToLower().Replace(" ", "")">@incident.Status</span></td>
+                            <td style="color: var(--text-muted);">@incident.ReportedAt.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<CivicOS.BlazorApp.Models.IncidentModel> incidents = new();
+    private bool isLoading = true;
+    private string userName = string.Empty;
+    private int totalReports = 0;
+    private int activeReports = 0;
+    private int resolvedReports = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthProvider.GetCurrentUser();
+        if (user == null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        userName = user.FullName;
+
+        incidents = await ApiService.GetMyIncidentsAsync();
+        totalReports = incidents.Count;
+        activeReports = incidents.Count(i => i.Status != "Resolved" && i.Status != "Closed");
+        resolvedReports = incidents.Count(i => i.Status == "Resolved" || i.Status == "Closed");
+        isLoading = false;
+    }
+}

@@ -1,0 +1,72 @@
+﻿@inherits LayoutComponentBase
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<AuthorizeView>
+    <Authorized>
+        @{
+            var user = AuthProvider.GetCurrentUser();
+            bool isAdmin = user?.Role == "Admin" || user?.Role == "SuperAdmin";
+        }
+        @if (isAdmin)
+        {
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <i class="bi bi-shield-fill-exclamation"></i> CivicOS
+                </div>
+                <nav>
+                    <a href="/admin/dashboard" class="sidebar-link">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="/admin/incidents" class="sidebar-link">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Incidents
+                    </a>
+                    @if (user?.Role == "SuperAdmin")
+                    {
+                        <a href="/superadmin/performance" class="sidebar-link">
+                            <i class="bi bi-bar-chart-fill"></i> Performance
+                        </a>
+                    }
+                    <hr style="border-color: var(--border-color); margin: 1rem;" />
+                    <a href="#" class="sidebar-link" @onclick="Logout" @onclick:preventDefault>
+                        <i class="bi bi-box-arrow-left"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            <div class="main-content">
+                @Body
+            </div>
+        }
+        else
+        {
+            <nav class="navbar navbar-expand-lg">
+                <div class="container">
+                    <a class="navbar-brand" href="/citizen/dashboard">
+                        <i class="bi bi-shield-fill-exclamation"></i> CivicOS
+                    </a>
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="/citizen/dashboard" class="nav-link">Dashboard</a>
+                        <a href="/citizen/report" class="nav-link">Report</a>
+                        <a href="/citizen/my-incidents" class="nav-link">My Reports</a>
+                        <a href="/citizen/feed" class="nav-link">City Feed</a>
+                        <button class="btn btn-outline-primary btn-sm" @onclick="Logout">Logout</button>
+                    </div>
+                </div>
+            </nav>
+            <div class="container py-4">
+                @Body
+            </div>
+        }
+    </Authorized>
+    <NotAuthorized>
+        @Body
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private void Logout()
+    {
+        AuthProvider.Logout();
+        Navigation.NavigateTo("/login");
+    }
+}

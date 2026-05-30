@@ -1,0 +1,22 @@
+# Build results
+bin/
+obj/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+*.vspscc
+
+# User-specific files
+*.userprefs
+*.sln.docstates
+
+# SQLite local database
+*.db
+*.db-shm
+*.db-wal
+
+# NuGet
+packages/
+*.nupkg

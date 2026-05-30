@@ -1,0 +1,297 @@
+﻿:root {
+    --bg-primary: #0D1117;
+    --bg-card: #161B22;
+    --bg-input: #1C2128;
+    --accent-orange: #FF6B35;
+    --accent-amber: #FFA500;
+    --accent-red: #E63946;
+    --accent-green: #2DC653;
+    --text-primary: #E6EDF3;
+    --text-muted: #8B949E;
+    --border-color: #30363D;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+}
+
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.btn-primary {
+    background-color: var(--accent-orange);
+    border-color: var(--accent-orange);
+    color: #fff;
+    font-weight: 600;
+}
+
+    .btn-primary:hover {
+        background-color: #e55a25;
+        border-color: #e55a25;
+    }
+
+.btn-outline-primary {
+    border-color: var(--accent-orange);
+    color: var(--accent-orange);
+}
+
+    .btn-outline-primary:hover {
+        background-color: var(--accent-orange);
+        color: #fff;
+    }
+
+.form-control, .form-select {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+}
+
+    .form-control:focus, .form-select:focus {
+        background-color: var(--bg-input);
+        border-color: var(--accent-orange);
+        color: var(--text-primary);
+        box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+.navbar {
+    background-color: var(--bg-card) !important;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navbar-brand {
+    color: var(--accent-orange) !important;
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    color: var(--text-muted) !important;
+    font-weight: 500;
+}
+
+    .nav-link:hover, .nav-link.active {
+        color: var(--accent-orange) !important;
+    }
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+}
+
+    .stat-card:hover {
+        border-color: var(--accent-orange);
+    }
+
+    .stat-card .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent-orange);
+    }
+
+    .stat-card .stat-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+.badge-emergency {
+    background-color: var(--accent-red);
+    color: #fff;
+}
+
+.badge-urgent {
+    background-color: #ff8c00;
+    color: #fff;
+}
+
+.badge-elevated {
+    background-color: var(--accent-amber);
+    color: #000;
+}
+
+.badge-routine {
+    background-color: #444;
+    color: var(--text-primary);
+}
+
+.badge-critical {
+    background-color: var(--accent-red);
+    color: #fff;
+}
+
+.badge-high {
+    background-color: #ff8c00;
+    color: #fff;
+}
+
+.badge-medium {
+    background-color: var(--accent-amber);
+    color: #000;
+}
+
+.badge-low {
+    background-color: #444;
+    color: var(--text-primary);
+}
+
+.badge-reported {
+    background-color: #1f6feb;
+    color: #fff;
+}
+
+.badge-acknowledged {
+    background-color: #8957e5;
+    color: #fff;
+}
+
+.badge-inprogress {
+    background-color: var(--accent-amber);
+    color: #000;
+}
+
+.badge-resolved {
+    background-color: var(--accent-green);
+    color: #fff;
+}
+
+.badge-closed {
+    background-color: #444;
+    color: var(--text-primary);
+}
+
+.table {
+    color: var(--text-primary);
+}
+
+    .table thead th {
+        background-color: var(--bg-card);
+        color: var(--text-muted);
+        border-color: var(--border-color);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .table tbody td {
+        border-color: var(--border-color);
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(255, 107, 53, 0.05);
+    }
+
+.sidebar {
+    background-color: var(--bg-card);
+    border-right: 1px solid var(--border-color);
+    min-height: 100vh;
+    width: 240px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 1rem;
+}
+
+.sidebar-brand {
+    color: var(--accent-orange);
+    font-weight: 700;
+    font-size: 1.3rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.75rem 1.5rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 8px;
+    margin: 2px 8px;
+    transition: all 0.2s;
+}
+
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255, 107, 53, 0.1);
+        color: var(--accent-orange);
+    }
+
+.main-content {
+    margin-left: 240px;
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.page-subtitle {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+.alert-danger {
+    background-color: rgba(230, 57, 70, 0.15);
+    border-color: var(--accent-red);
+    color: #ff6b7a;
+}
+
+.alert-success {
+    background-color: rgba(45, 198, 83, 0.15);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+}
+
+.score-bar {
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--border-color);
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent-amber), var(--accent-red));
+}
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+}
+
+.card h5 {
+    color: var(--text-primary) !important;
+}
+.card p, .card span, .card div {
+    color: var(--text-primary);
+}
+
+.d-flex.justify-content-between span {
+    color: var(--text-primary) !important;
+}

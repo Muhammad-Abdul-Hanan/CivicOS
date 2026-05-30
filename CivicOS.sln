@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36127.28
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.Core", "CivicOS.Core\CivicOS.Core.csproj", "{54BE5B3F-11D6-47AA-B353-8858770CAC1C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.Infrastructure", "CivicOS.Infrastructure\CivicOS.Infrastructure.csproj", "{1C981BA2-9457-460E-8BC5-BBDF4C1D1198}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.Services", "CivicOS.Services\CivicOS.Services.csproj", "{1BC58EFE-B8A9-4852-8F90-22FBEB379C91}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.API", "CivicOS.API\CivicOS.API.csproj", "{35F8CC85-B256-4EE8-98E4-F2BA1C732B91}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.BlazorApp", "CivicOS.BlazorApp\CivicOS.BlazorApp.csproj", "{90AEC56C-F2BB-4379-9832-6E86FC9AEBAE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CivicOS.WinForms", "CivicOS.WinForms\CivicOS.WinForms.csproj", "{80A99B28-BB8A-48FA-9263-FFFD37554991}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{54BE5B3F-11D6-47AA-B353-8858770CAC1C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54BE5B3F-11D6-47AA-B353-8858770CAC1C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54BE5B3F-11D6-47AA-B353-8858770CAC1C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54BE5B3F-11D6-47AA-B353-8858770CAC1C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C981BA2-9457-460E-8BC5-BBDF4C1D1198}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C981BA2-9457-460E-8BC5-BBDF4C1D1198}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C981BA2-9457-460E-8BC5-BBDF4C1D1198}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C981BA2-9457-460E-8BC5-BBDF4C1D1198}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1BC58EFE-B8A9-4852-8F90-22FBEB379C91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1BC58EFE-B8A9-4852-8F90-22FBEB379C91}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1BC58EFE-B8A9-4852-8F90-22FBEB379C91}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1BC58EFE-B8A9-4852-8F90-22FBEB379C91}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35F8CC85-B256-4EE8-98E4-F2BA1C732B91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35F8CC85-B256-4EE8-98E4-F2BA1C732B91}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35F8CC85-B256-4EE8-98E4-F2BA1C732B91}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35F8CC85-B256-4EE8-98E4-F2BA1C732B91}.Release|Any CPU.Build.0 = Release|Any CPU
+		{90AEC56C-F2BB-4379-9832-6E86FC9AEBAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90AEC56C-F2BB-4379-9832-6E86FC9AEBAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90AEC56C-F2BB-4379-9832-6E86FC9AEBAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90AEC56C-F2BB-4379-9832-6E86FC9AEBAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80A99B28-BB8A-48FA-9263-FFFD37554991}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80A99B28-BB8A-48FA-9263-FFFD37554991}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80A99B28-BB8A-48FA-9263-FFFD37554991}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80A99B28-BB8A-48FA-9263-FFFD37554991}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A95BDA6F-93F3-4E63-937B-499A822B8620}
+	EndGlobalSection
+EndGlobal

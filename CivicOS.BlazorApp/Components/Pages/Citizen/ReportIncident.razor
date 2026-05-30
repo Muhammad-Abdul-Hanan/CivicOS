@@ -1,0 +1,120 @@
+﻿@page "/citizen/report"
+@inject CivicOS.BlazorApp.Services.ApiService ApiService
+@inject NavigationManager Navigation
+@inject CivicOS.BlazorApp.Services.CivicAuthStateProvider AuthProvider
+
+
+<div class="mb-4">
+    <h1 class="page-title">Report Incident</h1>
+    <p class="page-subtitle">Submit a new incident for city response</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">@errorMessage</div>
+            }
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success">@successMessage</div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label" style="color: var(--text-muted);">Incident Title *</label>
+                <input type="text" class="form-control" @bind="model.Title" placeholder="Brief title of the incident" />
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" style="color: var(--text-muted);">Category *</label>
+                    <select class="form-select" @bind="model.Category">
+                        <option value="">Select category</option>
+                        <option value="Fire">Fire</option>
+                        <option value="Flood">Flood</option>
+                        <option value="Medical">Medical Emergency</option>
+                        <option value="Crime">Crime</option>
+                        <option value="PowerOutage">Power Outage</option>
+                        <option value="RoadDamage">Road Damage</option>
+                        <option value="GasLeak">Gas Leak</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="color: var(--text-muted);">Severity *</label>
+                    <select class="form-select" @bind="model.Severity">
+                        <option value="">Select severity</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" style="color: var(--text-muted);">Location *</label>
+                <input type="text" class="form-control" @bind="model.LocationText" placeholder="Street address or area description" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" style="color: var(--text-muted);">Description *</label>
+                <textarea class="form-control" rows="4" @bind="model.Description" placeholder="Describe the incident in detail..."></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" style="color: var(--text-muted);">Image URL (optional)</label>
+                <input type="text" class="form-control" @bind="model.ImageUrl" placeholder="https://example.com/image.jpg" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary px-4" @onclick="HandleSubmit" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                    }
+                    <i class="bi bi-send-fill me-2"></i>Submit Report
+                </button>
+                <a href="/citizen/dashboard" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private CivicOS.BlazorApp.Models.CreateIncidentModel model = new();
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+    private bool isLoading = false;
+
+    private async Task HandleSubmit()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(model.Title) ||
+            string.IsNullOrWhiteSpace(model.Category) ||
+            string.IsNullOrWhiteSpace(model.Severity) ||
+            string.IsNullOrWhiteSpace(model.LocationText) ||
+            string.IsNullOrWhiteSpace(model.Description))
+        {
+            errorMessage = "Please fill in all required fields.";
+            isLoading = false;
+            return;
+        }
+
+        var result = await ApiService.CreateIncidentAsync(model);
+
+        if (result == null)
+        {
+            errorMessage = "Failed to submit incident. Please try again.";
+            isLoading = false;
+            return;
+        }
+
+        successMessage = $"Incident reported successfully! Escalation Score: {result.EscalationScore} | Priority: {result.UrgencyLevel}";
+        model = new();
+        isLoading = false;
+    }
+}
